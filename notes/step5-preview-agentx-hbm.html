@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Step5 Preview-B · AgentX 稳态显存容量 | Infer Lab</title>
+<style>
+:root{
+ --bg:#f5f7f6;--paper:#fff;--ink:#142b32;--muted:#52686c;--fine:#65797e;--edge:#dce5e3;--sub:#edf3f2;
+ --brand:#006b60;--pale:#e5f5ef;--warn:#a3381e;--warn-bg:#fff0e9;--weight:#21445b;--work:#9baec0;--kv:#098a77;
+ --r:16px;--g:clamp(18px,3vw,32px);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+ color:var(--ink);background:var(--bg);font-synthesis:none;line-height:1.6;font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul,figure{margin:0}
+body{font-size:15px}
+a{color:var(--brand);text-underline-offset:3px}
+button,input,textarea{font:inherit;font-variant-numeric:tabular-nums;color:inherit}
+button,summary,a.action{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button,a.action{border:1px solid var(--edge);background:var(--paper);padding:7px 13px;font-size:13px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:550;line-height:1.45;text-decoration:none;color:var(--ink)}
+button:hover,a.action:hover{background:var(--sub)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #3c9e8e;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1104px;width:calc(100% - 76px);margin:0 auto}
+.top{border-bottom:1px solid var(--edge);background:var(--paper)}
+.top .wrap,.row,.brand,.actions,.key,.legend,.switch,.unit,.result,.pair,.entry{display:flex;align-items:center}
+.top .wrap,.row{justify-content:space-between;gap:16px}
+.top .wrap{padding:15px 0}
+.brand{font-weight:700;letter-spacing:-.3px;font-size:18px;gap:10px;white-space:nowrap}
+.brand svg{color:var(--brand)}
+.brand small{border-left:1px solid var(--edge);color:var(--muted);font-size:13px;font-weight:500;letter-spacing:.2px;padding-left:15px;margin-left:5px}
+.actions{gap:8px;flex-wrap:wrap}
+.actions svg{width:15px;height:15px}
+.intro{padding:33px 0 25px}
+.eyebrow{font-size:13px;color:var(--brand);font-weight:650;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.eyebrow span{font-weight:450;color:var(--muted)}
+h1{font-size:clamp(26px,3.3vw,38px);font-weight:680;line-height:1.3;letter-spacing:-.85px;margin:7px 0 10px}
+.lede{font-size:16px;color:var(--muted)}
+.lede strong{color:var(--ink)}
+.panel{background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);margin:0 0 18px;overflow:hidden}
+.panel-body{padding:23px var(--g) 22px}
+h2{font-size:19px;font-weight:650;letter-spacing:-.2px}
+h3{font-size:15px;font-weight:630}
+.row{flex-wrap:wrap}
+.small,small{font-size:13px;color:var(--muted)}
+.switch{font-size:13px;gap:3px;padding:4px;background:var(--sub);border-radius:11px}
+.switch button{border:0;background:none;color:var(--muted);font-size:13px;padding:7px 12px;white-space:nowrap}
+.switch button[aria-pressed="true"]{background:var(--paper);color:var(--brand);box-shadow:0 1px 4px #18393620;font-weight:650}
+.switch button:hover{color:var(--brand)}
+.legend{gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:20px 0 4px}
+.key{gap:7px}
+.key i{border-radius:3px;width:11px;height:11px;display:inline-block}
+.key .tick{height:14px;border-left:2px solid #486471;width:1px;border-radius:0}
+.stage{display:grid;grid-template-columns:155px 1fr;gap:26px;align-items:center;padding:23px 0}
+.stage+.stage{border-top:1px solid var(--edge)}
+.side{border-right:1px solid var(--edge)}
+.side h3{color:var(--muted);font-size:14px;font-weight:550}
+.side strong{font-size:42px;line-height:1.38;font-weight:630;letter-spacing:-1.2px}
+.side small{margin-left:6px}.caplabel{font-size:13px;color:var(--muted);vertical-align:4px;margin-right:2px}
+.level{min-width:0}
+.row.head{gap:9px;margin-bottom:14px}
+.unit{gap:9px;font-size:14px;flex-wrap:wrap}
+.result{gap:9px;flex-wrap:wrap;line-height:1.35}
+.result b{font-size:18px}
+.result span{font-size:13px;color:var(--muted)}
+.result .margin{display:inline-block;background:var(--pale);color:var(--brand);border-radius:6px;padding:4px 8px;font-weight:550}
+.result .margin.bad{background:var(--warn-bg);color:var(--warn)}
+.entry{border:1px solid #cddad8;border-radius:8px;background:var(--paper);height:34px}
+.entry button{border:0;border-radius:7px;font-size:18px;font-weight:400;padding:0;width:30px;height:30px}
+.entry input{border:0;font-weight:600;background:none;text-align:center;width:55px;appearance:textfield;-moz-appearance:textfield;min-width:0}
+.entry input::-webkit-inner-spin-button,.entry input::-webkit-outer-spin-button{-webkit-appearance:none}
+.track{height:24px;background:#eaf0f0;position:relative;border-radius:5px;display:flex}
+.track .seg{display:block;height:100%;flex-shrink:0}
+.track .seg:first-child{border-radius:5px 0 0 5px}
+.weight{background:var(--weight)}.work{background:var(--work)}.kv{background:var(--kv)}
+.track .limit{position:absolute;width:2px;background:#284351;top:-5px;bottom:-5px;z-index:2}
+.track .over{position:absolute;background:repeating-linear-gradient(135deg,#aa4029 0 4px,#cf6745 4px 8px);height:100%}
+.breakdown{display:flex;gap:8px 20px;font-size:13px;flex-wrap:wrap;margin-top:10px;color:var(--muted)}
+.breakdown b{color:var(--ink);font-weight:550}
+.line-note{padding:14px 0 0;border-top:1px solid var(--edge);display:flex;align-items:flex-start;gap:12px;color:var(--muted);font-size:14px}
+.line-note b{color:var(--ink)}
+.line-note svg{color:var(--brand);flex:none;margin-top:3px}
+.disclaimer{font-size:13px;color:var(--muted);margin-top:6px}
+aside{padding:16px var(--g);background:#ecf6f2;display:flex;gap:14px;font-size:14px;align-items:flex-start}
+aside.caution{background:var(--warn-bg)}
+aside strong{color:var(--brand);flex:none}
+aside.caution strong{color:var(--warn)}
+.band{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:0;padding:19px 0 15px}
+.band>div{padding:0 24px;border-left:1px solid var(--edge)}
+.band>div:first-child{padding-left:0;border:0}
+.band>div:last-child{padding-right:0}
+.band label,.band .lbl{display:block;font-size:14px;color:var(--muted);margin-bottom:5px}
+.band input{border:1px solid #cddad8;background:var(--paper);border-radius:7px;font-size:22px;width:120px;padding:3px 9px;font-weight:600}
+.band output{font-size:26px;font-weight:600;line-height:1.4}
+.band small{margin-left:6px}
+.subtle{background:var(--sub);font-size:12px;color:var(--muted);padding:3px 9px;border-radius:5px}
+details{border-top:1px solid var(--edge)}
+details:first-child{border:0}
+summary{display:flex;align-items:center;justify-content:space-between;gap:15px;font-weight:600;font-size:15px;padding:17px var(--g);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:7px;height:7px;transform:rotate(45deg);border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);margin:-4px 3px 0 0;flex:none}
+details[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+summary:hover{background:#fafcfb}
+.detail{padding:0 var(--g) 22px;font-size:14px;color:var(--muted)}
+.detail p+p,.detail p+h3,.detail table+p{margin-top:10px}
+.detail h3{color:var(--ink);margin:12px 0 5px}
+.detail strong{color:var(--ink)}
+textarea{width:100%;max-width:100%;border-radius:8px;border:1px solid #cddad8;background:#fbfcfc;resize:vertical;padding:12px;font-size:13px;margin:11px 0 5px;font-family:ui-monospace,monospace}
+button.primary{background:var(--brand);color:white;border-color:var(--brand)}
+button.primary:hover{background:#02564e}
+button.link{padding:5px 0;font-size:13px;font-weight:500;color:var(--brand);border:0;background:none}
+button.link:hover{text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 12px}
+th,td{padding:9px 4px;text-align:right;border-bottom:1px solid var(--edge)}
+th{font-weight:550;color:var(--ink);background:#f6f9f8}
+td:first-child,th:first-child{text-align:left;padding-left:9px}
+td:last-child,th:last-child{padding-right:9px}
+td{color:var(--ink)}
+tr.selected{background:#ecf6f2;font-weight:550}
+code{font-size:13px;overflow-wrap:anywhere}
+.error{font-size:14px;color:var(--warn);font-weight:500}
+footer{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:2px 0 36px}
+@media(max-width:840px){
+.wrap{width:calc(100% - 40px)}.stage{grid-template-columns:123px 1fr;gap:18px}.legend{gap:10px 16px}
+.band>div{padding:0 14px}.stage .head{align-items:flex-start}.side strong{font-size:32px}.side small{margin-left:3px}.caplabel{font-size:12px;vertical-align:2px}.switch button{padding:7px 10px}.brand small{display:none}
+}
+@media(max-width:665px){
+.wrap{width:calc(100% - 28px)}.intro{padding:25px 0 19px}h1{letter-spacing:-.5px}.lede{font-size:15px}
+.brand{font-size:16px;gap:6px}.brand svg{width:24px}.top .wrap{gap:6px;padding:13px 0}.actions{gap:5px}.actions a.action,.actions button{padding:7px 8px}
+.stage{display:block;padding:19px 0}.side{display:flex;align-items:center;border:0;justify-content:space-between;gap:10px;margin-bottom:12px}.side strong{font-size:27px}
+.row.head{margin-bottom:13px;gap:12px}.unit{font-size:13px}.track{height:19px}
+.entry{height:40px}.entry input{font-size:16px}.entry button{width:38px;height:38px}
+.result b{font-size:16px}.result{gap:6px}.legend{margin-top:16px;font-size:12px;gap:8px 10px}.key{gap:4px}.breakdown{gap:5px 12px;font-size:12px}
+.band{display:grid;grid-template-columns:1fr 1fr;gap:15px 0}.band>div:first-child{grid-column:1/-1;display:flex;align-items:center;gap:12px}.band>div:nth-child(2){border:0;padding-left:0}.band>div{padding:0 10px}
+.band label,.band .lbl{font-size:13px}.band .lbl{min-height:2.2em}.band label{margin:0}.band input{font-size:18px;width:103px;padding:6px}
+.band output{font-size:22px}.switch{width:100%}.switch button{white-space:normal;flex:auto;padding:7px 4px;font-size:12px;min-height:40px}.panel-body{padding-top:18px}
+aside{display:block}aside strong{display:block;margin-bottom:4px}h2{font-size:17px}.row{gap:9px}
+table{font-size:12px}th,td{padding:8px 3px}.detail{font-size:13px}
+}
+@media(max-width:380px){:root{--g:13px}.actions svg{display:none}.switch button{font-size:11px}.brand{font-size:15px}.wrap{width:calc(100% - 20px)}}
+@media print{.top .actions,.link,button,.switch,.entry button,#events{display:none!important}.wrap{width:100%}.panel,.stage{break-inside:avoid}body{background:white;font-size:12px}.intro{padding:15px 0}.panel-body{padding:15px}.track,aside,.key i{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+:root{--lb:#067a6d;--aff:#4462a2;--soft:#f4f8f7;--r:14px;--highlight:#f2f8fb}
+:root[data-dark]{color-scheme:dark;--bg:#0d171d;--paper:#14232c;--ink:#e2eef2;--muted:#b2c4cb;--edge:#30414c;--brand:#6bddc2;--sub:#1c303a;--soft:#182c35;--pale:#143936;--lb:#66d4b6;--aff:#94b7ff;--highlight:#223444;--work:#9faebd;--kv:#1eac94;--weight:#5d7c98;--warn:#ffab91;--warn-bg:#48261d}
+html{scroll-padding-top:16px}
+[data-dark] th,[data-dark] summary:hover,[data-dark] textarea{background:var(--soft)}
+[data-dark] aside,[data-dark] tr.selected{background:var(--pale)}
+[data-dark] .entry,[data-dark] textarea,[data-dark] .band input{border-color:var(--edge)}
+[data-dark] aside.caution{background:var(--warn-bg)}
+[data-dark] .track{background:#344955}
+[data-dark] button.primary{color:var(--bg)}
+[data-dark] .track .limit{background:var(--ink)}
+a.brand{color:var(--ink);text-decoration:none}
+.subnav{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 20px}
+.subnav a{font-size:14px;text-decoration:none;font-weight:560}
+.subnav a:hover{text-decoration:underline}
+.numtag{color:var(--brand);font-size:15px;font-weight:700;margin-right:10px}
+.intro{padding:29px 0 16px}
+.eyebrow{letter-spacing:.15px}
+h1{font-size:clamp(26px,3vw,35px)}
+h2{line-height:1.5}
+.section-title{font-size:21px}
+.steady-lead{font-size:16px;color:var(--muted);line-height:1.8}
+.steady-lead strong{color:var(--ink);font-weight:640}
+.s-grid{display:grid;grid-template-columns:31% 1fr;gap:26px;margin-top:22px}
+.s-controls{display:flex;flex-direction:column;gap:20px;padding:0 26px 0 0;border-right:1px solid var(--edge)}
+.s-controls label,.s-line{font-size:14px;font-weight:520}
+.s-controls input[type=number]{background:var(--paper);border:1px solid var(--edge);border-radius:7px;min-width:0;padding:4px 4px 4px 6px;width:81px;text-align:center;font-weight:600;font-size:16px}
+.s-controls input[type=range]{width:100%;accent-color:var(--brand);margin:10px 0 0;cursor:pointer}
+.s-controls .row{gap:5px}
+.s-controls span{font-size:13px;color:var(--muted)}
+.s-controls .presets{display:flex;gap:6px;margin-top:10px}
+.presets button{flex:1;white-space:nowrap;padding:5px}
+.presets button[aria-pressed=true]{background:var(--pale);border-color:var(--brand);color:var(--brand)}
+.s-figures{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.s-figures span i{font-style:normal}.s-figures span{display:block;color:var(--muted);font-size:13px}
+.s-figures b{display:block;font-size:clamp(25px,2.6vw,34px);letter-spacing:-.6px;line-height:1.38;font-weight:630}
+.s-figures .hotNum{color:var(--brand)}
+.s-figures .hotNum.over-budget{color:var(--warn)}
+.s-result{min-width:0}
+.s-explain{font-size:13px;color:var(--muted);line-height:1.7}
+.s-chart{display:block;width:100%;margin:14px 0 4px;color:var(--muted);height:178px;overflow:visible}
+.s-chart text{font-family:inherit;font-size:12px;fill:currentColor}
+.s-chart text.marker-label{fill:var(--ink);font-weight:600}
+.s-chart .grid{stroke:var(--edge);stroke-width:1}
+.s-chart .guide{stroke:var(--muted);stroke-dasharray:5 5}
+.s-chart .demand{stroke:var(--lb);stroke-width:2.5;fill:none;stroke-linejoin:round}
+.s-chart .above{stroke:var(--warn)}
+.s-chart .cursor{stroke:var(--lb);stroke-dasharray:3 3}
+.s-big{color:var(--ink);font-weight:600}
+.s-results td:nth-child(2){font-weight:550}
+.s-results{margin:13px 0 10px}
+.s-side{background:var(--sub);padding:14px 16px;border-radius:10px;font-size:14px}
+.s-compare{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin:12px 0 0}
+.s-compare p{font-size:14px;color:var(--muted);margin-top:8px}
+.s-compare .per{font-size:26px;font-weight:640}
+.s-compare .row{gap:6px}
+.route{font-weight:600;font-size:15px}
+.quota{height:11px;background:var(--sub);border-radius:5px;overflow:hidden;margin:8px 0}
+.quota div{height:100%;background:var(--lb)}
+.quota .aff{background:var(--aff)}
+.mathline{background:var(--soft);padding:12px 16px;margin:12px 0;border-radius:7px;font-family:ui-monospace,monospace;overflow-wrap:anywhere;line-height:1.8;color:var(--ink)}
+.s-flexline{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.s-warning{font-size:13px;color:var(--warn)}
+#matrix .stress-note{font-size:14px;color:var(--muted);margin-top:9px}
+#matrix td{white-space:normal}
+#matrix h2{font-size:19px}
+#chartNote{min-height:22px}
+#hdrFull{margin:32px 0 13px}
+#hdrFull p{font-size:14px;margin-top:7px}
+#themeBtn{font-size:13px}
+@media(max-width:900px){.s-controls{padding-right:16px}.s-grid{gap:18px;grid-template-columns:34% 1fr}.s-figures b{font-size:26px}.s-figures span{font-size:12px}}
+@media(max-width:740px){.s-grid,.s-compare{display:block}.s-controls{border:0;border-bottom:1px solid var(--edge);padding:0 0 14px;margin-bottom:16px;gap:12px}.s-controls label{font-size:14px}.s-controls .presets{margin-top:6px}.s-compare>div+div{margin-top:17px}.s-figures b{font-size:clamp(21px,5.5vw,26px)}.s-figures{gap:8px}.s-figures span{font-size:12px}.s-chart{height:155px}.s-chart text{font-size:11px}.subnav{gap:8px 16px;margin-bottom:14px}.subnav a{font-size:13px}.section-title,#matrix h2{font-size:17px}.s-grid{margin-top:12px}.steady-lead{font-size:14px}.s-compare .per{font-size:23px}.intro{padding-top:22px}.actions svg{display:none}.actions{gap:4px}.actions button,.actions a.action{padding:7px 8px;font-size:12px}.s-controls .presets button{min-height:35px}.s-figures span i{display:block;font-style:normal}.s-figures span{line-height:1.36}#matrix td:first-child{max-width:95px}#matrix th{font-size:11px}#matrix th:not(:first-child){white-space:nowrap}#matrix td,#matrix th{padding:8px 3px}}
+@media(max-width:395px){.s-figures span{font-size:11px}.s-figures b{font-size:20px}.s-figures{gap:5px}.actions button,.actions a.action{padding:7px 4px}.top .wrap{gap:4px}#themeBtn{font-size:12px}.s-chart text{font-size:10.5px}.brand{gap:4px}.brand svg{width:19px}}
+@media print{.subnav,.s-controls{display:none}.s-grid{display:block}.s-chart{max-height:160px}article{break-inside:avoid}}
+
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+ <a class="brand" href="/" aria-label="返回主页"><svg aria-hidden="true" width="28" height="28" fill="currentColor" viewBox="0 0 28 28"><path d="M1 7 14 1l13 6-13 6z"/><path d="m1 12 13 6 13-6v4l-13 6-13-6z" opacity=".78"/><path d="m1 19 13 6 13-6v3l-13 6-13-6z" opacity=".45"/></svg>Infer Lab <small>推理系统建模</small></a>
+ <nav class="actions" aria-label="页面操作"><button type="button" id="themeBtn">深色</button><button type="button" id="download"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>文字稿</button></nav>
+ </div>
+</header>
+<main class="wrap">
+<section class="intro">
+ <div class="eyebrow">Step5 Preview-B <span>MXFP4　/　56 卡 3P1D　/　FP8 KV</span></div>
+ <h1>AgentX 稳态下，96GB 的 P 端够用吗？</h1>
+ <p class="steady-lead">420 个并发会话下，三个 P 实例的活跃 KV 采样峰值占合计预算的 <strong>72.4%</strong>。总量有余，单个实例能否放下取决于负载分布。</p>
+</section>
+<nav class="subnav" aria-label="章节"><a href="#ch1">01　容量测算</a><a href="#ch2">02　稳态采样</a><a href="#ch3">03　1M 满长对照</a></nav>
+<section class="panel" id="ch1">
+ <div class="panel-body">
+ <div class="row"><h2 class="section-title"><span class="numtag">01</span>最忙的 P 实例需要多少显存？</h2><span class="subtle">混合上下文 · 线性估算</span></div>
+ <div class="s-grid">
+  <div class="s-controls">
+    <div>
+     <div class="row"><label for="target">AgentX 并发会话数</label><input id="target" type="number" value="420" min="1" max="999999" step="1"></div>
+     <input id="targetSlide" aria-label="调节会话数" type="range" min="1" max="840" step="1" value="420">
+     <div class="row"><span>1</span><button class="link" type="button" id="resetTarget">回到 420 会话</button><span id="rangeCap">840</span></div>
+    </div>
+    <div>
+     <div class="row"><label for="skew">最忙 P 比均分多</label><div><input id="skew" type="number" min="0" max="200" step="0.1" value="0"> %</div></div>
+     <div class="presets" role="group" aria-label="负载分布假设"><button data-skew="0" aria-pressed="true">均分</button><button data-skew="10" aria-pressed="false">+10%</button><button data-skew="20" aria-pressed="false">+20%</button></div>
+    </div>
+    <p class="s-explain">偏高比例可填 0%–200%。均分时，每个 P 承担三分之一。若比均分多 20%，最忙 P 承担总量的 40%。</p>
+    <div hidden class="s-warning" id="inputError" role="alert"></div>
+  </div>
+  <div class="s-result">
+   <div class="s-figures" aria-live="polite">
+    <div><span>单卡需求<i>（GiB）</i></span><b id="hneed">76.83</b></div>
+    <div><span id="freeLabel">预算余量<i>（GiB）</i></span><b class="hotNum" id="hfree">8.50</b></div>
+    <div><span>容量边界<i>（会话）</i></span><b id="hcross">580</b></div>
+   </div>
+   <svg class="s-chart" id="curve" role="img" aria-label="P 单卡 HBM 需求随会话数的变化，虚线表示预算"></svg>
+   <p class="s-explain" id="chartNote">按最忙 P 的活跃块数核算瓶颈卡 HBM，含权重、激活与运行时。</p>
+  </div>
+ </div>
+ </div>
+ <aside id="resultBand"><strong id="axVerdict">预算内</strong><div id="axDetail" aria-live="polite"></div></aside>
+ <details id="sensitivity"><summary>对照三种负载分布</summary><div class="detail">
+  <p id="whichC"></p>
+  <table class="s-results"><thead><tr><th>比均分多</th><th>最忙 P 块数</th><th>单卡需求<br>GiB</th><th>预算余量<br>GiB</th><th>容量边界<br>会话</th></tr></thead><tbody id="casesA"></tbody></table>
+  <p>只改变三台 P 实例之间的负载分布，其余条件固定。容量边界按整数会话向下取整，未考虑算力、带宽、时延和调度限制。</p>
+ </div></details>
+</section>
+<section class="panel" id="ch2">
+ <div class="panel-body">
+ <div class="row"><h2 class="section-title"><span class="numtag">02</span>420 会话的稳态采样峰值</h2><span class="subtle">第 10–25 分钟 · 每 10 秒采样</span></div>
+ <div class="s-compare">
+ <div><div class="row"><span class="route">LB 轮询</span><span class="per">72.4%</span></div>
+  <div class="quota"><div style="width:72.3684%"></div></div>
+  <p><strong class="s-big">104,078</strong> / 143,817 块　·　20 分 00 秒</p></div>
+ <div><div class="row"><span class="route">会话亲和</span><span class="per">71.3%</span></div>
+  <div class="quota"><div class="aff" style="width:71.3087%"></div></div>
+  <p><strong class="s-big">102,554</strong> / 143,817 块　·　23 分 10 秒</p></div>
+ </div>
+ <p style="margin-top:16px" class="s-explain">每种路由各有 91 个采样点。取两组峰值的较大值作为基准，三个 P 实例合计剩余 39,739 块。百分比表示活跃 KV 占块预算的比例，整卡的权重和运行时另计。</p>
+ </div>
+ <details id="method"><summary>从活跃 KV 块换算到单卡 HBM</summary><div class="detail">
+ <p>56 卡组成 3P1D。每个 P 实例使用 8 卡，按 TP4 × PP2 的瓶颈卡核算。96GB 档可见容量取 91.75 GiB，预算比例 93%，得到单卡预算 85.33 GiB。分片权重占 44.80 GiB，激活与运行时占 9.76 GiB。</p>
+ <p>预算对应 47,939 个物理块，低于单 P 注册的 49,259 块，按较小值计。这里直接使用已分配的活跃块计数，按总块预算核对，不重复扣除满长估算里的 385 块预留。</p>
+ <div class="mathline">最忙 P 块数 = ⌈104,078 × 会话数 / 420 × (1 + 偏高比例) / 3⌉<br>单卡需求 ≈ 54.56 + 最忙 P 块数 × 689,152 / 2³⁰ GiB<br>会话边界 = ⌊420 × 143,817 / [104,078 × (1 + 偏高比例)]⌋</div>
+ <p>采样来自混合长度请求，默认请求长度分布、调度和缓存行为保持不变。若并发增长引发排队或缓存淘汰，活跃量可能偏离线性关系。每个 P 的瞬时峰值和采样间隙内的短时尖峰仍需逐实例记录验证。</p>
+ <p>参考<a href="https://ronald1995.github.io/infra/research/hbm_pooling/interactive/10_pooling_capacity_modeling.html#ch2" target="_blank" rel="noreferrer">《SLO 约束下的 KV Cache 池化容量建模》</a>的 P 实例与 D DP 划分。本页只推算显存容量，不求解满足 SLO 的并发上限。</p>
+ </div></details>
+</section>
+<section id="ch3" class="panel">
+ <div class="panel-body" id="matrix">
+ <div class="row"><h2 class="section-title"><span class="numtag">03</span>如果每条都达到 1M</h2><span class="subtle">满长容量对照 · 无前缀复用</span></div>
+ <p class="stress-note">单条输入和已生成内容合计 1,048,576 token。这组算例独立于上面的 AgentX 混合长度外推。</p>
+ <table class="s-results" aria-label="1M 满长请求的容量边界"><thead><tr><th>单元与 KV 方案</th><th>条数<br>上限</th><th>上限处<br>GiB / 卡</th><th>加 1 条<br>GiB / 卡</th><th>预算<br>GiB / 卡</th></tr></thead>
+ <tbody>
+ <tr><td>P 实例 · 全量 FP8</td><td>5</td><td>81.15</td><td>86.41</td><td>85.33</td></tr>
+ <tr class="selected"><td>D 单 DP · HiSparse FP8</td><td>72</td><td>82.12</td><td>82.92</td><td>82.58</td></tr>
+ <tr><td>D 单 DP · HiSparse BF16</td><td>66</td><td>81.86</td><td>82.73</td><td>82.58</td></tr>
+ <tr><td>D 单 DP · 全量 FP8</td><td>5</td><td>74.95</td><td>85.06</td><td>82.58</td></tr>
+ </tbody></table>
+ <p class="s-explain">D 端按每 DP 64 条满长请求测算，HiSparse FP8 需要 75.71 GiB / 卡，余量为 6.86 GiB。若两个 DP 同时满载且不共享历史主 KV，每个 8 卡节点另需约 4.40 TiB 主存。FP8 按目标方案估算，实际部署需确认精度支持、主存容量和搬运带宽。</p>
+ </div>
+ <details><summary>满长用量如何计算？</summary>
+ <div class="detail">
+ <p>P 端每条请求占用 8,208 块，全池另留 385 块。单卡按 16K 分块计算。已知实际活跃块数时直接与 47,939 块预算核对，按条数估算时先扣 385 块。</p>
+ <p>D 端按 TP4 × DP8，单卡预算为 91.75 GiB × 90%，权重和运行时合计 24.37 GiB。HiSparse 将 DSA 历史主 KV 存入主存，显存侧保留滑窗、摘要、尾块、热区和管理开销。每条 2 个尾块，513 个候选区域，热区按 1.5 倍冗余向上对齐至 32 的倍数。</p>
+ <p>表中展示单个实例或 DP 的显存容量。部署吞吐还受调度、精度转换和带宽约束。</p>
+ </div></details>
+</section>
+</main>
+<footer class="wrap"><span>Infer Lab　/　Step5 Preview-B</span><a href="/posts/step5-preview-agentx-hbm/">返回文章</a></footer>
+<script>
+'use strict'
+const $=s=>document.getElementById(s)
+const G=2**30, Ti=2**40
+const show=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+const units=x=>x.toLocaleString('en-US')
+const each=s=>Array.from(document.querySelectorAll(s))
+
+const measure={sessions:420,peak:Math.max(104078,102554),per:47939,instances:3,bytes:689152,budget:91.75*.93,fixed:44.80096787214279+9.757990722656249}
+function model(C,S){
+ const a=measure
+ const b=Math.ceil(a.peak*C*(1000+Math.round(S*10))/(a.sessions*a.instances*1000))
+ const h=a.fixed+b*a.bytes/G
+ const limit=Math.floor(a.per*a.instances*a.sessions*1000/(a.peak*(1000+Math.round(S*10))))
+ const pct=a.per*a.instances*a.sessions/(a.peak*C)-1
+ return {C,S,b,h,limit,pct,free:a.budget-h,pass:b<=a.per}
+}
+let ax=model(420,0)
+function chart(){
+ const w=$('curve').clientWidth,h=$('curve').clientHeight
+ if(w<30)return
+ const small=w<480
+ const left=small?33:42,right=w-15,top=20,bottom=h-24
+ const xtop=Math.ceil(Math.max(ax.C*1.13,ax.limit*1.23)/50)*50
+ const y0=50
+ const y1=Math.max(98,Math.ceil((model(xtop,ax.S).h+1)/5)*5)
+ const x=v=>left+v*(right-left)/xtop
+ const y=v=>bottom-(v-y0)*(bottom-top)/(y1-y0)
+ const limx=x(ax.limit),limy=y(measure.budget),cx=x(ax.C),cy=y(ax.h)
+ const line=(x1,y1,x2,y2,cl)=>`<path d="M${x1} ${y1} L${x2} ${y2}" class="${cl}"/>`
+ const lab=(a,b,t,ta='start',style='')=>`<text x="${a}" y="${b}" text-anchor="${ta}" class="${style}">${t}</text>`
+ const numberText=v=>v>=10000?Number((v/1000).toFixed(1))+'k':units(v)
+ let doc=lab(left,12,'单卡 HBM · GiB')+lab(right,12,'并发会话 →','end')
+ for(const k of [0,.5,1]){
+  const val=Math.round(y0+(y1-y0)*k)
+  doc+=line(left,y(val),right,y(val),'grid')+lab(left-6,y(val)+4,numberText(val),'end')
+ }
+ doc+=line(left,limy,right,limy,'guide')
+ const high=limy>top+17
+ doc+=lab(left+3,high?limy-6:limy+15,'预算 85.33','start','marker-label')
+ doc+=line(left,y(measure.fixed),limx,limy,'demand')+line(limx,limy,right,y(model(xtop,ax.S).h),'demand above')
+ doc+=line(cx,cy,cx,bottom,'cursor')+`<circle cx="${cx}" cy="${cy}" r="5" fill="${ax.pass?'var(--lb)':'var(--warn)'}" stroke="var(--paper)" stroke-width="2"/>`
+ doc+=lab(cx,bottom+18,numberText(ax.C),'middle','marker-label')
+ const ticks=small?3:5
+ for(let i=0;i<=ticks;i++){
+  const t=Math.round(xtop*i/ticks)
+  if(Math.abs(x(t)-cx)>(small?43:57))doc+=lab(x(t),bottom+18,numberText(t),i===ticks?'end':'middle')
+ }
+ $('curve').innerHTML=doc
+ $('curve').setAttribute('aria-label',`最忙 P 比均分多 ${ax.S}%，在 ${ax.C} 会话下，需求 ${show(ax.h)} GiB，容量边界 ${ax.limit} 会话。`)
+}
+function updateAgent(){
+ const s=$('skew'),c=$('target')
+ const invalid=!s.value||!s.validity.valid||!c.value||!c.validity.valid
+ $('inputError').hidden=!invalid
+ if(invalid){
+   $('inputError').textContent='会话数为 1 至 999,999 的整数，偏高比例为 0% 至 200%（一位小数）。结果暂保留上次输入。'
+   return
+ }
+ ax=model(+c.value,+s.value)
+ $('targetSlide').max=Math.max(840,ax.C)
+ $('rangeCap').textContent=units(+$('targetSlide').max)
+ $('targetSlide').value=ax.C
+ for(const b of each('[data-skew]'))b.setAttribute('aria-pressed',String(+b.dataset.skew===ax.S))
+ $('hneed').textContent=show(ax.h)
+ $('hfree').textContent=Math.abs(ax.free)<.005?'<0.01':show(Math.abs(ax.free))
+ $('hfree').classList.toggle('over-budget',!ax.pass)
+ $('hcross').textContent=units(ax.limit)
+ $('freeLabel').innerHTML=(ax.pass?'预算余量':'预算缺口')+'<i>（GiB）</i>'
+ $('chartNote').textContent=`最忙 P 预计使用 ${units(ax.b)} / ${units(measure.per)} 块，单卡 HBM 预算为 85.33 GiB。`
+ $('resultBand').classList.toggle('caution',!ax.pass)
+ $('axVerdict').textContent=ax.pass?'预算内':'超预算'
+ $('axDetail').textContent=`${units(ax.C)} 个会话下，`+(ax.pct<0?'即使均分，三个 P 的总预算也不足。':ax.pct>=2?'即使全部落在一个 P 上，也未超出该模型的容量。':`最忙 P 的负载可比均分高至 ${Math.floor(ax.pct*1000)/10}%（向下取一位小数）。`)+` ${ax.limit} 个会话是线性外推的容量边界，尚未验证 SLO。`
+ $('whichC').textContent=`按当前 ${units(ax.C)} 个会话估算，余量为负表示超出预算。`
+ $('casesA').innerHTML=[0,10,20].map(S=>{
+  const a=model(ax.C,S)
+  return `<tr class="${ax.S===S?'selected':''}"><td>${S===0?'均分':'+'+S+'%'}</td><td>${units(a.b)}</td><td>${show(a.h)}</td><td>${show(a.free)}</td><td>${units(a.limit)}</td></tr>`
+ }).join('')
+ chart()
+}
+function axCopy(){
+ return `# Step5 Preview-B 在 AgentX 稳态下的 P 端显存需求
+
+420 个会话的两组测试中，三个 P 实例合计的活跃 KV 采样峰值最高为 104,078 块，占 143,817 块总预算的 72.4%，还剩 39,739 块。按这一稳态口径，96GB 档的合计容量够用。最忙 P 实例的峰值仍需单独核对。
+
+## 采样依据
+
+采用 56 卡 3P1D，在第 10 至 25 分钟每 10 秒采样一次，每种路由各 91 个点。LB 轮询在 20 分 00 秒达到 104,078 块，会话亲和在 23 分 10 秒达到 102,554 块。取两者的较大值作为基准。72.4% 表示活跃 KV 占块预算的比例。
+
+## 负载分布对结论的影响
+
+按 ${units(ax.C)} 个并发会话、最忙 P 比均分多 ${ax.S}% 估算，该实例需要 ${units(ax.b)} 个块，瓶颈卡需 ${show(ax.h)} GiB，预算为 85.33 GiB，${ax.pass?'剩余':'超出'} ${show(Math.abs(ax.free))} GiB。按当前分布假设，容量边界为 ${units(ax.limit)} 个会话。
+
+| 最忙 P 比均分多 | 最忙 P 活跃块 | 单卡 HBM 需求 | 预算余量 | 推算的会话边界 |
+|---|---:|---:|---:|---:|
+${[0,10,20].map(v=>{const a=model(ax.C,v);return `| ${v}% | ${units(a.b)} | ${show(a.h)} GiB | ${show(a.free)} GiB | ${a.limit} |`}).join('\n')}
+
+每 P 实例 8 卡，TP4 × PP2，按瓶颈卡分片权重 44.80 GiB、激活与运行时 9.76 GiB、每活跃块 689,152 字节核算。每实例预算 47,939 块，活跃块按已分配口径对比总预算，无需再加 385 块。
+
+最忙 P 的块数按 104,078 × 会话数 / 420 × (1 + 偏高比例) / 3 向上取整。仅在请求长度分布、调度和缓存行为近似不变时外推。10 秒抽样可能漏掉短时尖峰，三实例合计值也不能确定单个实例的峰值。确认极限工作点时，需核对目标 SLO 下未经容量截断的逐实例峰值。上述会话边界只反映 P 端显存约束。
+
+`
+}
+function initializeAgent(){
+ const theme=$('themeBtn')
+ function changeTheme(on){
+  document.documentElement.toggleAttribute('data-dark',on)
+  theme.textContent=on?'浅色':'深色'
+  theme.setAttribute('aria-label',on?'切换至浅色主题':'切换至深色主题')
+ }
+ changeTheme(window.matchMedia('(prefers-color-scheme: dark)').matches)
+ theme.addEventListener('click',()=>changeTheme(!document.documentElement.hasAttribute('data-dark')))
+ $('targetSlide').addEventListener('input',e=>{$('target').value=e.target.value; updateAgent()})
+ $('resetTarget').addEventListener('click',()=>{$('target').value=420;updateAgent()})
+ for(const b of each('[data-skew]'))b.addEventListener('click',()=>{$('skew').value=b.dataset.skew;updateAgent()})
+ for(const [id,key] of [['target','C'],['skew','S']]){
+  $(id).addEventListener('input',updateAgent)
+  $(id).addEventListener('blur',e=>{if(!e.target.value||!e.target.validity.valid){e.target.value=ax[key];updateAgent()}})
+ }
+ new ResizeObserver(chart).observe($('curve'))
+ updateAgent()
+}
+
+function manuscript(){
+return axCopy()+'## 1M 满长对照\n\n按无前缀共享、每条上下文均达到 1,048,576 token 估算，P 端每实例最多容纳 5 条，D 端每 DP 采用 HiSparse FP8、HiSparse BF16、全量 FP8 时分别最多容纳 72、66 和 5 条。按目标方案 HiSparse FP8、每 DP 64 条，D 端每卡需 75.71 GiB，单个 8 卡节点两组 DP 同时满载时，另需约 4.40 TiB 主存。部署前需核对实现的精度支持与搬运带宽。\n'
+}
+$('download').addEventListener('click',()=>{
+ const href=URL.createObjectURL(new Blob(['\uFEFF',manuscript()],{type:'text/markdown;charset=utf-8'}))
+ const a=document.createElement('a');a.href=href;a.download='Step5-Preview-AgentX.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),1500)
+})
+initializeAgent()
+</script>
+</body>
+</html>
